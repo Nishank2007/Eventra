@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eventra — Discover. Book. Experience.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #070a12;
+    --bg-elev: #0d1220;
+    --card: #10162a;
+    --card-hover: #141c33;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.16);
+    --blue: #3d7bff;
+    --blue-dim: #2451b0;
+    --coral: #ff4d6d;
+    --cyan: #35e8e0;
+    --text: #f3f5fa;
+    --text-dim: #9aa5b8;
+    --text-faint: #5c6579;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    --space: 8px;
+    --shadow-glow: 0 0 0 1px rgba(61,123,255,0.15), 0 20px 60px -20px rgba(61,123,255,0.35);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; scroll-behavior:smooth;}
+  body{ -webkit-font-smoothing:antialiased; }
+  h1,h2,h3,h4,.font-display{ font-family:'Space Grotesk',sans-serif; letter-spacing:-0.02em; }
+  a{color:inherit; text-decoration:none;}
+  button{font-family:inherit; cursor:pointer; border:none; background:none; color:inherit;}
+  input, select{font-family:inherit;}
+  ::selection{ background: var(--blue); color:white; }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background:var(--bg); }
+  ::-webkit-scrollbar-thumb{ background:#1c2438; border-radius:8px; }
+
+  /* ---------- Background ambient ---------- */
+  .bg-noise{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(60% 45% at 15% -5%, rgba(61,123,255,0.16), transparent 60%),
+      radial-gradient(45% 40% at 100% 10%, rgba(255,77,109,0.10), transparent 60%),
+      radial-gradient(35% 35% at 50% 100%, rgba(53,232,224,0.06), transparent 60%);
+  }
+
+  .app{ position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; }
+
+  /* ---------- Top Nav ---------- */
+  .nav{
+    position:sticky; top:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 40px;
+    background:rgba(7,10,18,0.78);
+    backdrop-filter:blur(16px) saturate(140%);
+    border-bottom:1px solid var(--border);
+  }
+  .nav-left{ display:flex; align-items:center; gap:40px; }
+  .logo{ display:flex; align-items:center; gap:8px; font-family:'Space Grotesk'; font-weight:700; font-size:20px; letter-spacing:0.02em; cursor:pointer;}
+  .logo-mark{
+    width:26px; height:26px; border-radius:8px;
+    background:linear-gradient(135deg, var(--blue), var(--cyan));
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 0 18px rgba(61,123,255,0.55);
+    flex-shrink:0;
+  }
+  .logo-mark svg{ width:14px; height:14px; }
+  .nav-links{ display:flex; align-items:center; gap:4px; }
+  .nav-link{
+    padding:8px 14px; border-radius:999px; font-size:14px; font-weight:500;
+    color:var(--text-dim); transition:all .18s ease; position:relative; cursor:pointer;
+  }
+  .nav-link:hover{ color:var(--text); background:rgba(255,255,255,0.04); }
+  .nav-link.active{ color:var(--text); background:rgba(61,123,255,0.14); font-weight:600; }
+  .badge-count{
+    background:var(--coral); color:white; font-size:10px; font-weight:700;
+    padding:2px 6px; border-radius:999px; margin-left:4px; vertical-align:middle;
+  }
+  .nav-right{ display:flex; align-items:center; gap:16px; }
+  .nav-search{
+    display:flex; align-items:center; gap:8px;
+    background:var(--card); border:1px solid var(--border); border-radius:999px;
+    padding:8px 14px; width:220px; transition:all .2s ease;
+  }
+  .nav-search:focus-within{ border-color:var(--blue-dim); box-shadow:0 0 0 3px rgba(61,123,255,0.12); width:260px; }
+  .nav-search input{ background:none; border:none; outline:none; color:var(--text); font-size:13px; width:100%; }
+  .nav-search input::placeholder{ color:var(--text-faint); }
+  .nav-search svg{ flex-shrink:0; opacity:0.6; }
+  .location-pill{
+    display:flex; align-items:center; gap:6px; font-size:13px; color:var(--text-dim);
+    padding:8px 14px; border-radius:999px; border:1px solid var(--border); white-space:nowrap;
+    cursor:pointer; transition:all .18s ease;
+  }
+  .location-pill:hover{ border-color:var(--border-strong); color:var(--text); background:rgba(255,255,255,0.03); }
+  .avatar{
+    width:36px; height:36px; border-radius:50%;
+    background:linear-gradient(135deg, var(--coral), #ff8a5c);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk'; font-weight:700; font-size:13px; color:#1a0a0e;
+    border:2px solid rgba(255,255,255,0.12); cursor:pointer; flex-shrink:0;
+  }
+
+  .screen{ display:none; animation:fadeIn .35s ease; flex:1; }
+  .screen.active{ display:block; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .container{ max-width:1240px; margin:0 auto; padding:0 40px; }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-weight:600; font-size:14px; padding:13px 24px; border-radius:12px;
+    transition:all .18s ease; white-space:nowrap; border:1px solid transparent; cursor:pointer;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg, var(--blue), #5a63ff);
+    color:white; box-shadow:0 8px 24px -8px rgba(61,123,255,0.65);
+  }
+  .btn-primary:hover{ filter:brightness(1.1); transform:translateY(-1px); box-shadow:0 12px 28px -8px rgba(61,123,255,0.8); }
+  .btn-coral{
+    background:linear-gradient(135deg, var(--coral), #ff7a63);
+    color:white; box-shadow:0 8px 24px -8px rgba(255,77,109,0.55);
+  }
+  .btn-coral:hover{ filter:brightness(1.08); transform:translateY(-1px); }
+  .btn-ghost{
+    background:rgba(255,255,255,0.03); color:var(--text); border:1px solid var(--border-strong);
+  }
+  .btn-ghost:hover{ background:rgba(255,255,255,0.07); border-color:rgba(255,255,255,0.28); }
+  .btn-icon{
+    width:42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    background:rgba(255,255,255,0.04); border:1px solid var(--border); color:var(--text-dim);
+    transition:all .18s ease; flex-shrink:0; cursor:pointer;
+  }
+  .btn-icon:hover{ color:var(--text); border-color:var(--border-strong); background:rgba(255,255,255,0.08); }
+  .btn-icon.active-fav{ color:var(--coral); border-color:rgba(255,77,109,0.4); background:rgba(255,77,109,0.1); }
+  .btn-icon.active-fav svg{ fill:var(--coral); }
+  .btn:disabled{ opacity:0.4; cursor:not-allowed; transform:none !important; }
+  .btn-block{ width:100%; }
+
+  /* ---------- Badges / chips ---------- */
+  .badge{
+    display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:700;
+    letter-spacing:0.06em; text-transform:uppercase; padding:5px 11px; border-radius:999px;
+  }
+  .badge-trending{ background:rgba(255,77,109,0.14); color:#ff7690; border:1px solid rgba(255,77,109,0.3); }
+  .badge-cat{ background:rgba(53,232,224,0.1); color:var(--cyan); border:1px solid rgba(53,232,224,0.25); }
+  .badge-popular{ background:linear-gradient(135deg, var(--blue), var(--cyan)); color:#04101f; }
+
+  .chip{
+    padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:500;
+    border:1px solid var(--border); color:var(--text-dim); transition:all .18s ease; flex-shrink:0; cursor:pointer;
+  }
+  .chip:hover{ border-color:var(--border-strong); color:var(--text); }
+  .chip.active{ background:var(--text); color:#0a0e17; border-color:var(--text); font-weight:600; }
+
+  /* ---------- SCREEN 1: HOME ---------- */
+  .hero{ padding:60px 0 40px; text-align:center; }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600;
+    color:var(--cyan); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:22px;
+    padding:7px 16px; border:1px solid rgba(53,232,224,0.25); border-radius:999px; background:rgba(53,232,224,0.06);
+  }
+  .hero h1{ font-size:56px; line-height:1.05; font-weight:700; max-width:780px; margin:0 auto 20px; }
+  .hero h1 .accent{ background:linear-gradient(135deg, var(--blue), var(--cyan)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p{ font-size:17px; color:var(--text-dim); max-width:560px; margin:0 auto 36px; line-height:1.6; }
+
+  .search-bar{
+    max-width:640px; margin:0 auto 32px; display:flex; align-items:center; gap:10px;
+    background:var(--card); border:1px solid var(--border-strong); border-radius:16px;
+    padding:8px 8px 8px 20px; box-shadow:0 20px 50px -25px rgba(0,0,0,0.6);
+    transition:border-color .2s ease;
+  }
+  .search-bar:focus-within{ border-color:var(--blue); }
+  .search-bar svg{ opacity:0.5; flex-shrink:0; }
+  .search-bar input{ flex:1; background:none; border:none; outline:none; color:var(--text); font-size:15px; padding:10px 0; }
+  .search-bar input::placeholder{ color:var(--text-faint); }
+  .search-bar .btn{ padding:11px 22px; }
+
+  .chip-row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:56px; }
+
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:22px; }
+  .section-head h2{ font-size:24px; font-weight:700; }
+  .section-head .see-all{ font-size:13.5px; color:var(--text-dim); font-weight:600; cursor:pointer; }
+  .section-head .see-all:hover{ color:var(--text); }
+
+  .art{ position:relative; width:100%; height:100%; overflow:hidden; background:#0b0f1a; }
+  .art img{ width:100%; height:100%; object-fit:cover; display:block; transition:transform .5s ease; }
+  .art-scrim{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,10,18,0) 40%, rgba(7,10,18,0.85) 100%); pointer-events:none; }
+  .art-scrim-top{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,10,18,0.35) 0%, rgba(7,10,18,0) 35%); pointer-events:none; }
+  .event-card:hover .art img, .featured-card:hover .art img{ transform:scale(1.06); }
+  .art::after{ content:''; position:absolute; inset:0; background:radial-gradient(120% 100% at 20% 0%, rgba(255,255,255,0.14), transparent 55%); pointer-events:none; }
+
+  .featured-card{
+    display:grid; grid-template-columns:1fr 1fr; gap:0; border-radius:var(--radius-lg);
+    overflow:hidden; border:1px solid var(--border-strong); background:var(--card);
+    box-shadow:var(--shadow-glow); margin-bottom:64px; cursor:pointer; transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .featured-card:hover{ transform:translateY(-3px); box-shadow:0 0 0 1px rgba(61,123,255,0.3), 0 30px 70px -20px rgba(61,123,255,0.45); }
+  .featured-card .art{ min-height:340px; }
+  .featured-copy{ padding:44px 44px; display:flex; flex-direction:column; justify-content:center; }
+  .featured-copy .badge-cat{ align-self:flex-start; margin-bottom:16px; }
+  .featured-copy h3{ font-size:32px; font-weight:700; margin-bottom:6px; }
+  .featured-copy .sub{ color:var(--text-dim); font-size:14.5px; margin-bottom:22px; }
+  .meta-row{ display:flex; flex-direction:column; gap:10px; margin-bottom:26px; }
+  .meta-item{ display:flex; align-items:center; gap:10px; font-size:14px; color:var(--text-dim); }
+  .meta-item svg{ opacity:0.7; flex-shrink:0; }
+  .price-cta-row{ display:flex; align-items:center; gap:22px; }
+  .price-block .label{ font-size:11.5px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.06em; }
+  .price-block .amount{ font-size:22px; font-weight:700; font-family:'Space Grotesk'; }
+
+  .event-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:22px; margin-bottom:80px; }
+  .event-card{
+    background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md);
+    overflow:hidden; cursor:pointer; transition:all .22s ease; position:relative;
+    display:flex; flex-direction:column;
+  }
+  .event-card:hover{ transform:translateY(-5px); border-color:var(--border-strong); box-shadow:0 24px 50px -22px rgba(61,123,255,0.35); }
+  .event-card .art{ height:160px; position:relative; }
+  .card-fav-btn{
+    position:absolute; top:12px; right:12px; z-index:2;
+    width:32px; height:32px; border-radius:50%; background:rgba(7,10,18,0.65);
+    backdrop-filter:blur(6px); border:1px solid rgba(255,255,255,0.12);
+    display:flex; align-items:center; justify-content:center; color:var(--text-dim);
+    transition:all .18s ease;
+  }
+  .card-fav-btn:hover{ color:var(--coral); background:rgba(7,10,18,0.9); }
+  .card-fav-btn.active{ color:var(--coral); border-color:rgba(255,77,109,0.4); }
+  .card-fav-btn.active svg{ fill:var(--coral); }
+
+  .event-card-body{ padding:18px; display:flex; flex-direction:column; flex:1; }
+  .event-card-body .badge{ margin-bottom:10px; align-self:flex-start; }
+  .event-card-body h4{ font-size:16px; font-weight:600; margin-bottom:10px; line-height:1.3; }
+  .event-card .meta-item{ font-size:12.5px; margin-bottom:6px; }
+  .event-card-foot{ display:flex; align-items:center; justify-content:space-between; margin-top:auto; padding-top:14px; border-top:1px solid var(--border); }
+  .event-card-foot .amount{ font-size:15px; font-weight:700; font-family:'Space Grotesk'; }
+  .event-card-foot .from{ font-size:10.5px; color:var(--text-faint); text-transform:uppercase; }
+
+  .empty-state{
+    grid-column:1/-1; text-align:center; padding:60px 20px; background:var(--card);
+    border:1px dashed var(--border-strong); border-radius:var(--radius-lg); margin-bottom:40px;
+  }
+  .empty-state svg{ opacity:0.4; margin-bottom:14px; }
+  .empty-state h3{ font-size:18px; margin-bottom:6px; }
+  .empty-state p{ font-size:14px; color:var(--text-dim); }
+
+  footer.site-foot{ border-top:1px solid var(--border); padding:36px 0 60px; text-align:center; color:var(--text-faint); font-size:13px; margin-top:auto; }
+
+  /* ---------- SCREEN 2: EVENT DETAILS ---------- */
+  .detail-top{ padding:24px 0 8px; display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--text-dim); }
+  .back-btn{ display:flex; align-items:center; gap:6px; color:var(--text-dim); font-size:13.5px; font-weight:500; padding:8px 12px; border-radius:8px; cursor:pointer; }
+  .back-btn:hover{ color:var(--text); background:rgba(255,255,255,0.04); }
+  .crumb-sep{ opacity:0.4; }
+  .crumb-current{ color:var(--text); font-weight:500; }
+
+  .detail-hero{ display:grid; grid-template-columns:1.1fr 1fr; gap:44px; padding:20px 0 48px; align-items:stretch; }
+  .detail-poster{ border-radius:var(--radius-lg); overflow:hidden; border:1px solid var(--border-strong); min-height:400px; position:relative; }
+  .poster-actions{ position:absolute; top:18px; right:18px; display:flex; gap:10px; z-index:2; }
+  .poster-actions .btn-icon{ background:rgba(7,10,18,0.55); backdrop-filter:blur(8px); }
+
+  .detail-info{ display:flex; flex-direction:column; justify-content:center; }
+  .detail-info .badge-trending{ align-self:flex-start; margin-bottom:16px; }
+  .detail-info h1{ font-size:38px; margin-bottom:16px; }
+  .detail-info .desc{ color:var(--text-dim); font-size:15.5px; line-height:1.7; margin-bottom:26px; }
+  .info-list{ display:flex; flex-direction:column; gap:14px; margin-bottom:26px; padding:20px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); }
+  .info-list .meta-item{ font-size:14.5px; color:var(--text); }
+  .organizer-row{ display:flex; align-items:center; gap:12px; margin-bottom:30px; }
+  .org-avatar{ width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#2451b0, var(--cyan)); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:14px; flex-shrink:0; color:#06101e; }
+  .org-meta .org-name{ font-size:14.5px; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .org-meta .org-rating{ font-size:12.5px; color:var(--text-dim); margin-top:2px; }
+  .verified{ color:var(--cyan); display:inline-flex; }
+  .detail-cta-row{ display:flex; gap:12px; }
+
+  .section-block{ padding:8px 0 56px; }
+  .section-block h2{ font-size:24px; font-weight:700; margin-bottom:24px; }
+
+  .ticket-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:20px; margin-bottom:16px; }
+  .ticket-card{
+    position:relative; background:var(--card); border:1.5px solid var(--border); border-radius:var(--radius-md);
+    padding:26px; transition:all .2s ease; display:flex; flex-direction:column; justify-content:space-between;
+  }
+  .ticket-card.popular{ border-color:rgba(61,123,255,0.5); box-shadow:0 0 0 1px rgba(61,123,255,0.25), 0 24px 50px -24px rgba(61,123,255,0.5); }
+  .ticket-card .badge-popular{ position:absolute; top:-12px; left:26px; }
+  .ticket-card .tname{ font-size:13px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+  .ticket-card .tprice{ font-size:30px; font-weight:700; font-family:'Space Grotesk'; margin-bottom:18px; }
+  .ticket-card .tprice span{ font-size:13px; color:var(--text-faint); font-weight:500; }
+  .ticket-card ul{ list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+  .ticket-card li{ display:flex; align-items:center; gap:9px; font-size:13.5px; color:var(--text-dim); }
+  .ticket-card li svg{ color:var(--cyan); flex-shrink:0; }
+
+  .highlights-row{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .highlight-item{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:22px; }
+  .highlight-item .hi-icon{ width:38px; height:38px; border-radius:10px; background:rgba(61,123,255,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:14px; color:var(--blue); }
+  .highlight-item h4{ font-size:15px; margin-bottom:6px; }
+  .highlight-item p{ font-size:13px; color:var(--text-dim); line-height:1.55; }
+
+  .map-card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); overflow:hidden; display:grid; grid-template-columns:1.4fr 1fr; }
+  .map-visual{ position:relative; min-height:220px; background:
+      linear-gradient(rgba(61,123,255,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(61,123,255,0.08) 1px, transparent 1px);
+      background-size:24px 24px; background-color:#0b1120; }
+  .map-pin{ position:absolute; top:50%; left:50%; transform:translate(-50%,-100%); }
+  .map-pin .pulse{ position:absolute; inset:-14px; border-radius:50%; background:rgba(255,77,109,0.25); animation:pulse 2s infinite; }
+  @keyframes pulse{ 0%{transform:scale(0.6); opacity:0.8;} 100%{transform:scale(2.2); opacity:0;} }
+  .map-info{ padding:26px; display:flex; flex-direction:column; justify-content:center; gap:14px; }
+  .map-info h4{ font-size:16px; }
+  .map-info p{ font-size:13.5px; color:var(--text-dim); }
+
+  /* ---------- SCREEN 3: BOOKING ---------- */
+  .booking-head{ padding:28px 0 24px; }
+  .booking-head h1{ font-size:32px; }
+  .booking-grid{ display:grid; grid-template-columns:1.5fr 1fr; gap:32px; padding-bottom:80px; align-items:start; }
+
+  .qty-card{ display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:22px 24px; margin-bottom:16px; transition:border-color .2s ease; }
+  .qty-card.has-qty{ border-color:rgba(61,123,255,0.4); }
+  .qty-left .tname{ font-size:15px; font-weight:700; margin-bottom:4px; }
+  .qty-left .tprice{ font-size:13px; color:var(--text-dim); }
+  .qty-control{ display:flex; align-items:center; gap:16px; }
+  .qty-btn{
+    width:34px; height:34px; border-radius:9px; background:rgba(255,255,255,0.05); border:1px solid var(--border-strong);
+    display:flex; align-items:center; justify-content:center; font-size:17px; font-weight:600; transition:all .15s ease; cursor:pointer;
+  }
+  .qty-btn:hover{ background:rgba(61,123,255,0.15); border-color:var(--blue-dim); }
+  .qty-val{ font-size:16px; font-weight:700; width:20px; text-align:center; font-family:'Space Grotesk'; }
+
+  .protection-card{ display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px dashed var(--border-strong); border-radius:var(--radius-md); padding:20px 24px; margin-top:8px; }
+  .protection-left{ display:flex; align-items:center; gap:14px; }
+  .protection-left svg{ color:var(--cyan); flex-shrink:0; }
+  .protection-left .t{ font-size:14.5px; font-weight:600; }
+  .protection-left .s{ font-size:12.5px; color:var(--text-dim); margin-top:2px; }
+  .switch{ position:relative; width:44px; height:25px; border-radius:999px; background:#1b2438; border:1px solid var(--border-strong); flex-shrink:0; transition:background .2s ease; cursor:pointer; }
+  .switch::after{ content:''; position:absolute; top:2px; left:2px; width:19px; height:19px; border-radius:50%; background:#fff; transition:transform .2s ease; }
+  .switch.on{ background:var(--blue); }
+  .switch.on::after{ transform:translateX(19px); }
+
+  .summary-card{ position:sticky; top:96px; background:var(--card); border:1px solid var(--border-strong); border-radius:var(--radius-lg); padding:28px; box-shadow:0 24px 60px -30px rgba(0,0,0,0.7); }
+  .summary-card h3{ font-size:17px; margin-bottom:20px; }
+  .summary-event{ display:flex; gap:14px; padding-bottom:20px; margin-bottom:20px; border-bottom:1px solid var(--border); }
+  .summary-event .art{ width:64px; height:64px; border-radius:10px; flex-shrink:0; }
+  .summary-event .se-name{ font-size:14.5px; font-weight:700; margin-bottom:6px; }
+  .summary-event .se-meta{ font-size:12px; color:var(--text-dim); line-height:1.6; }
+  .summary-line{ display:flex; justify-content:space-between; font-size:13.5px; color:var(--text-dim); margin-bottom:12px; }
+  .summary-line.total{ font-size:16px; font-weight:700; color:var(--text); padding-top:14px; margin-top:6px; border-top:1px solid var(--border); }
+  .summary-line .lv{ color:var(--text); font-weight:500; }
+  .empty-ticket-note{ font-size:12.5px; color:var(--text-faint); text-align:center; padding:10px 0; }
+
+  /* ---------- SCREEN 4: MY TICKETS ---------- */
+  .tickets-head{ padding:28px 0 20px; }
+  .tickets-head h1{ font-size:32px; margin-bottom:6px; }
+  .tickets-head p{ color:var(--text-dim); font-size:15px; }
+
+  .tickets-list{ display:flex; flex-direction:column; gap:20px; padding-bottom:80px; }
+  .my-ticket-card{
+    display:grid; grid-template-columns:auto 1fr auto; gap:24px; align-items:center;
+    background:var(--card); border:1px solid var(--border-strong); border-radius:var(--radius-lg);
+    padding:24px; transition:all .2s ease; position:relative; overflow:hidden;
+  }
+  .my-ticket-card::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:linear-gradient(180deg, var(--blue), var(--cyan));
+  }
+  .my-ticket-card:hover{ border-color:rgba(61,123,255,0.4); transform:translateY(-2px); box-shadow:0 14px 40px -15px rgba(0,0,0,0.5); }
+  .mt-poster{ width:90px; height:90px; border-radius:var(--radius-md); overflow:hidden; flex-shrink:0; }
+  .mt-details h3{ font-size:18px; font-weight:700; margin-bottom:6px; }
+  .mt-details .mt-meta{ font-size:13.5px; color:var(--text-dim); display:flex; flex-direction:column; gap:4px; }
+  .mt-details .mt-meta div{ display:flex; align-items:center; gap:6px; }
+  .mt-badge{ display:inline-flex; align-items:center; font-size:11px; font-weight:700; color:var(--cyan); background:rgba(53,232,224,0.1); border:1px solid rgba(53,232,224,0.25); padding:3px 8px; border-radius:999px; margin-top:8px; }
+  .mt-actions{ display:flex; flex-direction:column; gap:10px; align-items:flex-end; }
+  .mt-id{ font-family:'Space Grotesk'; font-size:13px; font-weight:700; color:var(--text-dim); letter-spacing:0.04em; }
+
+  /* ---------- SCREEN 5: PLAN WITH FRIENDS ---------- */
+  .plan-head{ padding:28px 0 4px; }
+  .plan-head .eyebrow{ font-size:13px; color:var(--cyan); font-weight:600; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.05em; }
+  .plan-head h1{ font-size:32px; margin-bottom:8px; }
+  .plan-head p{ color:var(--text-dim); font-size:15px; }
+
+  .plan-event-card{ display:flex; align-items:center; gap:18px; background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:18px 22px; margin:24px 0 36px; }
+  .plan-event-card .art{ width:70px; height:70px; border-radius:12px; flex-shrink:0; }
+  .plan-event-card .pe-name{ font-size:16px; font-weight:700; margin-bottom:4px; }
+  .plan-event-card .pe-meta{ font-size:13px; color:var(--text-dim); }
+
+  .plan-grid{ display:grid; grid-template-columns:1.3fr 1fr; gap:24px; padding-bottom:80px; }
+  .plan-col{ display:flex; flex-direction:column; gap:24px; }
+  .plan-card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:24px; }
+  .plan-card h3{ font-size:16px; margin-bottom:18px; display:flex; align-items:center; justify-content:space-between; }
+
+  .friend-row{ display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.03); }
+  .friend-row:last-child{ border-bottom:none; }
+  .friend-avatar{ width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-weight:700; font-size:13px; flex-shrink:0; color:#0a0e17; }
+  .friend-name{ font-size:14px; font-weight:600; flex:1; }
+  .status-pill{ font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:999px; }
+  .status-going{ background:rgba(53,232,224,0.12); color:var(--cyan); }
+  .status-maybe{ background:rgba(255,255,255,0.06); color:var(--text-dim); }
+  .invite-btn-row{ margin-top:12px; padding-top:16px; border-top:1px solid var(--border); }
+  .invite-link{ display:inline-flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; color:var(--blue); cursor:pointer; }
+  .invite-link:hover{ color:#7aa3ff; }
+
+  .meeting-row{ display:flex; align-items:center; justify-content:space-between; }
+  .meeting-value{ font-size:15px; font-weight:600; margin-top:6px; }
+  .meeting-sub{ font-size:12.5px; color:var(--text-dim); margin-top:3px; }
+  .mini-map{ height:110px; border-radius:12px; margin-bottom:16px; position:relative; overflow:hidden;
+    background:linear-gradient(rgba(53,232,224,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(53,232,224,0.06) 1px, transparent 1px);
+    background-size:20px 20px; background-color:#0b1120; border:1px solid var(--border); }
+
+  .timeline{ display:flex; flex-direction:column; gap:0; }
+  .tl-item{ display:flex; gap:14px; position:relative; padding-bottom:22px; }
+  .tl-item:last-child{ padding-bottom:0; }
+  .tl-dot-col{ display:flex; flex-direction:column; align-items:center; }
+  .tl-dot{ width:10px; height:10px; border-radius:50%; background:var(--blue); margin-top:4px; flex-shrink:0; box-shadow:0 0 0 4px rgba(61,123,255,0.15); }
+  .tl-line{ flex:1; width:1.5px; background:var(--border-strong); margin-top:4px; }
+  .tl-time{ font-size:12px; font-weight:700; color:var(--cyan); font-family:'Space Grotesk'; margin-bottom:2px; }
+  .tl-label{ font-size:14px; color:var(--text); }
+
+  .poll-option{ display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; font-size:13.5px; transition:all .18s ease; cursor:pointer; }
+  .poll-option:hover{ border-color:var(--border-strong); background:rgba(255,255,255,0.02); }
+  .poll-option.voted{ border-color:rgba(61,123,255,0.5); background:rgba(61,123,255,0.08); }
+  .poll-bar-bg{ height:5px; background:rgba(255,255,255,0.06); border-radius:999px; margin-top:8px; overflow:hidden; }
+  .poll-bar-fill{ height:100%; background:linear-gradient(90deg, var(--blue), var(--cyan)); border-radius:999px; transition:width .4s ease; }
+  .poll-pct{ font-size:12px; color:var(--text-dim); font-weight:600; margin-left:12px; }
+
+  /* ---------- Modals ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(4,6,12,0.76); backdrop-filter:blur(8px);
+    display:none; align-items:center; justify-content:center; z-index:1000; padding:24px;
+  }
+  .modal-overlay.open{ display:flex; animation:fadeIn .2s ease; }
+  .modal{
+    background:var(--bg-elev); border:1px solid var(--border-strong); border-radius:var(--radius-lg);
+    width:100%; max-width:440px; padding:32px; position:relative; box-shadow:0 40px 100px -30px rgba(0,0,0,0.8);
+    max-height:90vh; overflow-y:auto;
+  }
+  .modal-close{ position:absolute; top:18px; right:18px; width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center; color:var(--text-dim); background:rgba(255,255,255,0.04); cursor:pointer; border:none; }
+  .modal-close:hover{ color:var(--text); background:rgba(255,255,255,0.08); }
+  .modal h3{ font-size:19px; margin-bottom:8px; }
+  .modal .modal-sub{ font-size:13.5px; color:var(--text-dim); margin-bottom:24px; }
+  .invite-input-row{ display:flex; gap:8px; margin-bottom:18px; }
+  .invite-input-row input{ flex:1; background:var(--card); border:1px solid var(--border-strong); border-radius:10px; padding:11px 14px; color:var(--text); font-size:13.5px; outline:none; }
+  .invite-input-row input:focus{ border-color:var(--blue-dim); }
+  .invite-link-box{ display:flex; align-items:center; justify-content:space-between; background:var(--card); border:1px dashed var(--border-strong); border-radius:10px; padding:12px 14px; font-size:12.5px; color:var(--text-dim); margin-bottom:20px; word-break:break-all; }
+  .invite-link-box span{ color:var(--cyan); font-weight:600; }
+  .modal-list-item{ display:flex; align-items:center; justify-content:space-between; padding:12px 4px; border-bottom:1px solid var(--border); font-size:14px; }
+  .modal-list-item:last-child{ border-bottom:none; }
+  .location-option{ display:flex; align-items:center; gap:12px; padding:13px 14px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; cursor:pointer; transition:all .16s ease; }
+  .location-option:hover{ border-color:var(--border-strong); }
+  .location-option.selected{ border-color:var(--blue); background:rgba(61,123,255,0.08); }
+  .time-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:22px; }
+  .time-opt{ text-align:center; padding:11px 0; border:1px solid var(--border); border-radius:10px; font-size:13.5px; font-weight:600; cursor:pointer; transition:all .16s ease; }
+  .time-opt:hover{ border-color:var(--border-strong); }
+  .time-opt.selected{ border-color:var(--blue); background:rgba(61,123,255,0.12); color:#8fb3ff; }
+
+  /* Payment Modal */
+  .pay-methods{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+  .pay-tab{ padding:12px 8px; text-align:center; border:1px solid var(--border); border-radius:10px; font-size:12.5px; font-weight:600; color:var(--text-dim); cursor:pointer; transition:all .18s ease; }
+  .pay-tab:hover{ border-color:var(--border-strong); color:var(--text); }
+  .pay-tab.active{ border-color:var(--blue); background:rgba(61,123,255,0.12); color:white; }
+  .pay-field{ margin-bottom:16px; text-align:left; }
+  .pay-field label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; font-weight:500; }
+  .pay-field input{ width:100%; background:var(--card); border:1px solid var(--border-strong); border-radius:10px; padding:11px 14px; color:var(--text); font-size:14px; outline:none; }
+  .pay-field input:focus{ border-color:var(--blue); }
+  .pay-row-2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  /* Success & Ticket Modals */
+  .success-check{ width:64px; height:64px; border-radius:50%; background:linear-gradient(135deg, var(--blue), var(--cyan)); display:flex; align-items:center; justify-content:center; margin:0 auto 20px; box-shadow:0 0 40px rgba(61,123,255,0.5); }
+  .modal-center{ text-align:center; }
+  .ticket-summary{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius-md); padding:20px; margin:20px 0; text-align:left; }
+  .ticket-summary .ts-row{ display:flex; justify-content:space-between; font-size:13px; padding:6px 0; }
+  .ticket-summary .ts-row .k{ color:var(--text-dim); }
+  .qr-box{ width:150px; height:150px; margin:20px auto; border-radius:14px; background:#fff; padding:10px; display:flex; align-items:center; justify-content:center; }
+  .booking-id{ font-family:'Space Grotesk'; font-weight:700; font-size:14px; letter-spacing:0.04em; color:var(--cyan); }
+
+  /* Toast */
+  .toast{
+    position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--bg-elev); border:1px solid rgba(53,232,224,0.4); border-radius:14px;
+    padding:14px 22px; display:flex; align-items:center; gap:12px; z-index:1100;
+    box-shadow:0 20px 60px -20px rgba(0,0,0,0.8); opacity:0; pointer-events:none; transition:all .3s ease;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto; }
+  .toast svg{ color:var(--cyan); flex-shrink:0; }
+  .toast .t-text{ font-size:14px; font-weight:600; }
+
+  @media (max-width: 1100px){
+    .nav-links, .nav-search{ display:none; }
+    .event-grid{ grid-template-columns:repeat(2,1fr); }
+    .featured-card, .detail-hero, .booking-grid, .plan-grid, .ticket-grid, .map-card, .highlights-row, .my-ticket-card{ grid-template-columns:1fr; }
+    .my-ticket-card{ justify-items:start; }
+    .mt-actions{ align-items:flex-start; margin-top:10px; width:100%; flex-direction:row; justify-content:space-between; }
+    .container{ padding:0 20px; }
+    .hero h1{ font-size:38px; }
+  }
+  @media (max-width: 600px){
+    .event-grid{ grid-template-columns:1fr; }
+    .nav{ padding:14px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-noise"></div>
+<div class="app" id="app">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-left">
+      <div class="logo" onclick="showScreen('home')">
+        <div class="logo-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12L10 18L20 6" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        EVENTRA
+      </div>
+      <div class="nav-links">
+        <a class="nav-link active" data-nav="home" onclick="showScreen('home')">Discover</a>
+        <a class="nav-link" data-nav="categories" onclick="scrollToCategories()">Categories</a>
+        <a class="nav-link" data-nav="tickets" onclick="showScreen('tickets')">My Tickets <span class="badge-count" id="nav-ticket-count" style="display:none;">0</span></a>
+        <a class="nav-link" data-nav="plans" onclick="showScreen('plan')">My Plans</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="nav-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" id="nav-search-input" placeholder="Search events..." oninput="handleNavSearch(this.value)">
+      </div>
+      <div class="location-pill" onclick="openModal('modal-city')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>
+        <span id="current-city-label">Mathura</span>
+      </div>
+      <div class="avatar" title="Nishank's Profile" onclick="showScreen('tickets')">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke="#1a0a0e" stroke-width="2"/><path d="M4.5 20c1.5-4 4.5-6 7.5-6s6 2 7.5 6" stroke="#1a0a0e" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ================= SCREEN 1 : HOME ================= -->
+  <section class="screen active" id="screen-home">
+    <div class="container">
+      <div class="hero">
+        <div class="hero-eyebrow">✦ Now live across Mathura & nearby cities</div>
+        <h1>Find Your Next <span class="accent">Experience</span></h1>
+        <p>Discover concerts, college fests, workshops and experiences happening around you.</p>
+        <div class="search-bar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="text" id="hero-search-input" placeholder="Search events, artists, venues..." oninput="handleHeroSearch(this.value)">
+          <button class="btn btn-primary" onclick="performSearch()">Search</button>
+        </div>
+        <div class="chip-row" id="chip-row">
+          <button class="chip active" data-chip="All" onclick="filterCategory('All', this)">All</button>
+          <button class="chip" data-chip="College Fests" onclick="filterCategory('College Fests', this)">College Fests</button>
+          <button class="chip" data-chip="Concerts" onclick="filterCategory('Concerts', this)">Concerts</button>
+          <button class="chip" data-chip="Workshops" onclick="filterCategory('Workshops', this)">Workshops</button>
+          <button class="chip" data-chip="Sports" onclick="filterCategory('Sports', this)">Sports</button>
+          <button class="chip" data-chip="Gaming" onclick="filterCategory('Gaming', this)">Gaming</button>
+          <button class="chip" data-chip="Comedy" onclick="filterCategory('Comedy', this)">Comedy</button>
+          <button class="chip" data-chip="Cultural" onclick="filterCategory('Cultural', this)">Cultural</button>
+          <button class="chip" data-chip="Saved" onclick="filterCategory('Saved', this)">Saved ❤️</button>
+        </div>
+      </div>
+
+      <!-- Featured Event Banner -->
+      <div id="featured-container"></div>
+
+      <div class="section-head" id="events-section-head">
+        <h2 id="grid-title">Trending Near You</h2>
+        <a class="see-all" onclick="resetFilters()">View All →</a>
+      </div>
+
+      <!-- Events Grid -->
+      <div class="event-grid" id="event-grid"></div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 2 : EVENT DETAILS ================= -->
+  <section class="screen" id="screen-detail">
+    <div class="container">
+      <div class="detail-top">
+        <button class="back-btn" onclick="showScreen('home')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back
+        </button>
+        <span class="crumb-sep">/</span>
+        <a onclick="showScreen('home')" style="cursor:pointer;">Discover</a>
+        <span class="crumb-sep">/</span>
+        <span class="crumb-current" id="detail-crumb-title">GLA Fest 2026</span>
+      </div>
+
+      <div class="detail-hero">
+        <div class="detail-poster art">
+          <img id="detail-poster-img" src="" alt="Event Poster" loading="lazy">
+          <div class="art-scrim-top"></div>
+          <div class="poster-actions">
+            <button class="btn-icon" id="detail-fav-btn" onclick="toggleDetailFav()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.3C.5 8 2.4 4 6.5 4c2 0 3.7 1.1 4.5 2.7C11.8 5.1 13.5 4 15.5 4 19.6 4 21.5 8 20 11.7 17.5 16.4 12 21 12 21Z" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+            <button class="btn-icon" onclick="copyEventShareLink()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2"/><path d="M8.6 10.6L15.4 6.4M8.6 13.4L15.4 17.6" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="detail-info">
+          <span class="badge badge-trending" id="detail-badge">🔥 Trending</span>
+          <h1 id="detail-title">GLA Fest 2026</h1>
+          <p class="desc" id="detail-desc">A three-day celebration of music, technology, culture and student talent.</p>
+          <div class="info-list">
+            <div class="meta-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 10H21M8 3V7M16 3V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> <span id="detail-date">25 September 2026</span></div>
+            <div class="meta-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7V12L15.5 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> <span id="detail-time">6:00 PM – 10:30 PM</span></div>
+            <div class="meta-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg> <span id="detail-venue">GLA University, Mathura</span></div>
+          </div>
+          <div class="organizer-row">
+            <div class="org-avatar" id="detail-org-avatar">GU</div>
+            <div class="org-meta">
+              <div class="org-name" id="detail-org-name">GLA University Events <span class="verified"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.2 3.2-.6 1 3 3 1-.6 3.2L23 12l-2.2 2.4.6 3.2-3 1-1 3-3.2-.6L12 23l-2.4-2.2-3.2.6-1-3-3-1 .6-3.2L1 12l2.2-2.4-.6-3.2 3-1 1-3 3.2.6L12 2z"/><path d="M9 12l2 2 4-4" stroke="#0a0e17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span></div>
+              <div class="org-rating" id="detail-org-rating">★ 4.8 rating · Verified organizer</div>
+            </div>
+          </div>
+          <div class="detail-cta-row">
+            <button class="btn btn-primary" onclick="proceedToBooking()">Book Tickets</button>
+            <button class="btn btn-ghost" onclick="proceedToPlan()">Plan With Friends</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <h2>Choose Your Ticket</h2>
+        <div class="ticket-grid" id="detail-ticket-grid"></div>
+      </div>
+
+      <div class="section-block">
+        <h2>Event Highlights</h2>
+        <div class="highlights-row" id="detail-highlights-row"></div>
+      </div>
+
+      <div class="section-block">
+        <h2>Venue Location</h2>
+        <div class="map-card">
+          <div class="map-visual">
+            <div class="map-pin">
+              <div class="pulse"></div>
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12Z" fill="#ff4d6d" stroke="#0a0e17" stroke-width="1.5"/></svg>
+            </div>
+          </div>
+          <div class="map-info">
+            <h4 id="detail-map-venue">GLA University, Mathura</h4>
+            <p id="detail-map-address">17 Km Stone, NH-2, Mathura-Delhi Road, Chaumuhan, Mathura, UP 281406</p>
+            <button class="btn btn-ghost" style="width:fit-content;" onclick="openDirections()">Get Directions ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 3 : BOOKING ================= -->
+  <section class="screen" id="screen-booking">
+    <div class="container">
+      <div class="booking-head">
+        <button class="back-btn" onclick="showScreen('detail')" style="margin-bottom:14px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M5 12L12 19M5 12L12 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Back to Event
+        </button>
+        <h1>Book Your Tickets</h1>
+      </div>
+
+      <div class="booking-grid">
+        <div class="booking-left" id="booking-qty-list"></div>
+
+        <div class="summary-card">
+          <h3>Order Summary</h3>
+          <div class="summary-event">
+            <div class="art"><img id="booking-summary-img" src="" alt="Event" loading="lazy"></div>
+            <div>
+              <div class="se-name" id="booking-summary-name">GLA Fest 2026</div>
+              <div class="se-meta" id="booking-summary-meta">25 September 2026<br>GLA University, Mathura</div>
+            </div>
+          </div>
+          <div id="summary-lines"></div>
+          <div class="summary-line total"><span>Total</span><span class="lv" id="sum-total">₹0</span></div>
+          <div style="margin-top:22px; display:flex; flex-direction:column; gap:10px;">
+            <button class="btn btn-primary btn-block" id="pay-btn" onclick="openPaymentModal()">Confirm & Pay ₹0</button>
+            <button class="btn btn-ghost btn-block" onclick="showScreen('detail')">Back to Event</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 4 : MY TICKETS ================= -->
+  <section class="screen" id="screen-tickets">
+    <div class="container">
+      <div class="tickets-head">
+        <h1>My Tickets</h1>
+        <p>View, manage and display entry passes for your upcoming booked events.</p>
+      </div>
+
+      <div class="tickets-list" id="tickets-list"></div>
+    </div>
+  </section>
+
+  <!-- ================= SCREEN 5 : PLAN WITH FRIENDS ================= -->
+  <section class="screen" id="screen-plan">
+    <div class="container">
+      <div class="plan-head">
+        <div class="eyebrow">Eventra Social</div>
+        <h1>Plan With Friends</h1>
+        <p>Turn your ticket into a plan with your crew.</p>
+      </div>
+
+      <div class="plan-event-card">
+        <div class="art"><img id="plan-event-img" src="" alt="Event" loading="lazy"></div>
+        <div>
+          <div class="pe-name" id="plan-event-name">GLA Fest 2026</div>
+          <div class="pe-meta" id="plan-event-meta">25 September 2026 · GLA University, Mathura</div>
+        </div>
+      </div>
+
+      <div class="plan-grid">
+        <div class="plan-col">
+          <div class="plan-card">
+            <h3>Who's Going? <span style="font-size:12.5px; color:var(--text-dim); font-weight:500;" id="friends-count-label">4 friends</span></h3>
+            <div id="friends-list"></div>
+            <div class="invite-btn-row">
+              <a class="invite-link" onclick="openModal('modal-invite')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                Invite Friends
+              </a>
+            </div>
+          </div>
+
+          <div class="plan-card">
+            <h3>Shared Event Schedule</h3>
+            <div class="timeline" id="plan-timeline"></div>
+          </div>
+        </div>
+
+        <div class="plan-col">
+          <div class="plan-card">
+            <h3>Meeting Point</h3>
+            <div class="mini-map"><div class="map-pin" style="left:50%;"><div class="pulse"></div><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12Z" fill="#3d7bff" stroke="#0a0e17" stroke-width="1.5"/></svg></div></div>
+            <div class="meeting-row">
+              <div>
+                <div class="meeting-value" id="meeting-location">GLA University Main Gate</div>
+                <div class="meeting-sub">Easy to spot, well lit</div>
+              </div>
+              <button class="btn btn-ghost" onclick="openModal('modal-location')">Change</button>
+            </div>
+          </div>
+
+          <div class="plan-card">
+            <h3>Meeting Time</h3>
+            <div class="meeting-row">
+              <div>
+                <div class="meeting-value" id="meeting-time">5:30 PM</div>
+                <div class="meeting-sub">30 min before event starts</div>
+              </div>
+              <button class="btn btn-ghost" onclick="openModal('modal-time')">Set Time</button>
+            </div>
+          </div>
+
+          <div class="plan-card">
+            <h3>Group Poll: Where to meet after?</h3>
+            <div id="poll-options-container"></div>
+          </div>
+
+          <button class="btn btn-coral btn-block" onclick="sharePlan()">Share Plan Link</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">EVENTRA · Discover. Book. Experience. · © 2026</footer>
+</div>
+
+<!-- ============ MODALS ============ -->
+
+<!-- City Picker Modal -->
+<div class="modal-overlay" id="modal-city">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-city')">✕</button>
+    <h3>Select Your City</h3>
+    <p class="modal-sub">Filter events and experiences near you.</p>
+    <div class="location-option selected" onclick="selectCity(this,'Mathura')">Mathura, UP</div>
+    <div class="location-option" onclick="selectCity(this,'Agra')">Agra, UP</div>
+    <div class="location-option" onclick="selectCity(this,'Delhi NCR')">Delhi NCR</div>
+    <div class="location-option" onclick="selectCity(this,'Jaipur')">Jaipur, Rajasthan</div>
+    <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="closeModal('modal-city')">Done</button>
+  </div>
+</div>
+
+<!-- Invite Friends Modal -->
+<div class="modal-overlay" id="modal-invite">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-invite')">✕</button>
+    <h3>Invite Friends</h3>
+    <p class="modal-sub">Bring your crew along to the event.</p>
+    <div class="invite-input-row">
+      <input type="text" id="invite-name-input" placeholder="Enter friend's name or email">
+      <button class="btn btn-primary" onclick="sendInvite()">Send</button>
+    </div>
+    <div class="invite-link-box">Share direct link: <span id="invite-link-span">eventra.app/plan/join-x92h</span></div>
+    <div id="modal-invited-list"></div>
+  </div>
+</div>
+
+<!-- Meeting Location Modal -->
+<div class="modal-overlay" id="modal-location">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-location')">✕</button>
+    <h3>Change Meeting Point</h3>
+    <p class="modal-sub">Pick where the group will gather.</p>
+    <div class="location-option selected" onclick="selectLocation(this,'GLA University Main Gate')">GLA Main Gate</div>
+    <div class="location-option" onclick="selectLocation(this,'Food Court Entrance')">Food Court Entrance</div>
+    <div class="location-option" onclick="selectLocation(this,'Main Stage Area')">Main Stage Area</div>
+    <div class="location-option" onclick="selectLocation(this,'Parking Lot B')">Parking Lot B</div>
+    <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="closeModal('modal-location')">Confirm Location</button>
+  </div>
+</div>
+
+<!-- Meeting Time Modal -->
+<div class="modal-overlay" id="modal-time">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-time')">✕</button>
+    <h3>Set Meeting Time</h3>
+    <p class="modal-sub">Choose when your group should meet up.</p>
+    <div class="time-grid">
+      <div class="time-opt" onclick="selectTime(this,'5:00 PM')">5:00 PM</div>
+      <div class="time-opt selected" onclick="selectTime(this,'5:30 PM')">5:30 PM</div>
+      <div class="time-opt" onclick="selectTime(this,'6:00 PM')">6:00 PM</div>
+      <div class="time-opt" onclick="selectTime(this,'6:30 PM')">6:30 PM</div>
+      <div class="time-opt" onclick="selectTime(this,'7:00 PM')">7:00 PM</div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="closeModal('modal-time')">Confirm Time</button>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="modal-payment">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('modal-payment')">✕</button>
+    <h3>Complete Payment</h3>
+    <p class="modal-sub">Secure 256-bit SSL checkout</p>
+    <div class="pay-methods">
+      <div class="pay-tab active" onclick="switchPayTab('upi', this)">UPI</div>
+      <div class="pay-tab" onclick="switchPayTab('card', this)">Card</div>
+      <div class="pay-tab" onclick="switchPayTab('net', this)">NetBanking</div>
+    </div>
+    <div id="pay-form-upi">
+      <div class="pay-field">
+        <label>Enter UPI ID (GPay / PhonePe / Paytm)</label>
+        <input type="text" id="upi-id-input" placeholder="username@upi or mobile@paytm" value="nishank@okicici">
+      </div>
+    </div>
+    <div id="pay-form-card" style="display:none;">
+      <div class="pay-field">
+        <label>Card Number</label>
+        <input type="text" placeholder="4532 •••• •••• 8901" value="4532 8891 0023 8901">
+      </div>
+      <div class="pay-row-2">
+        <div class="pay-field"><label>Expiry</label><input type="text" placeholder="MM/YY" value="08/29"></div>
+        <div class="pay-field"><label>CVV</label><input type="password" placeholder="•••" value="882"></div>
+      </div>
+    </div>
+    <div id="pay-form-net" style="display:none;">
+      <div class="pay-field">
+        <label>Select Bank</label>
+        <select style="width:100%; background:var(--card); border:1px solid var(--border-strong); border-radius:10px; padding:11px 14px; color:var(--text); outline:none;">
+          <option>HDFC Bank</option>
+          <option>ICICI Bank</option>
+          <option>State Bank of India</option>
+          <option>Axis Bank</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" id="process-pay-btn" style="margin-top:12px;" onclick="processPayment()">
+      Pay & Complete Booking
+    </button>
+  </div>
+</div>
+
+<!-- Booking Success Modal -->
+<div class="modal-overlay" id="modal-success">
+  <div class="modal modal-center">
+    <button class="modal-close" onclick="closeModal('modal-success')">✕</button>
+    <div class="success-check"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17L4 12" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h3>Booking Confirmed 🎉</h3>
+    <p class="modal-sub">Your tickets are saved to your account.</p>
+    <div class="ticket-summary">
+      <div class="ts-row"><span class="k">Event</span><span id="succ-event-name">GLA Fest 2026</span></div>
+      <div class="ts-row"><span class="k">Date</span><span id="succ-event-date">25 September 2026</span></div>
+      <div class="ts-row"><span class="k">Venue</span><span id="succ-event-venue">GLA University, Mathura</span></div>
+      <div class="ts-row"><span class="k">Booking ID</span><span class="booking-id" id="succ-booking-id">EVT-2026-84721</span></div>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <button class="btn btn-primary btn-block" onclick="viewTicketPassFromSuccess()">View Digital Pass</button>
+      <button class="btn btn-ghost btn-block" onclick="closeModal('modal-success'); showScreen('tickets');">My Tickets Screen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Digital Ticket Pass Modal -->
+<div class="modal-overlay" id="modal-ticket">
+  <div class="modal modal-center">
+    <button class="modal-close" onclick="closeModal('modal-ticket')">✕</button>
+    <h3 id="ticket-modal-title">Your Entry Ticket</h3>
+    <p class="modal-sub" id="ticket-modal-sub">GLA Fest 2026 · 25 Sep 2026</p>
+    <div class="qr-box" id="qr-box"></div>
+    <div class="booking-id" id="ticket-modal-id">EVT-2026-84721</div>
+    <p class="modal-sub" style="margin-top:6px;">Scan QR Code at main security entry point</p>
+    <button class="btn btn-ghost btn-block" style="margin-top:8px;" onclick="closeModal('modal-ticket')">Done</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <span class="t-text" id="toast-text">Action completed successfully</span>
+</div>
+
+<!-- ================= JAVASCRIPT LOGIC ================= -->
+<script>
+  // ---------- DATA MODEL ----------
+  const EVENTS_DATA = [
+    {
+      id: 'gla-fest-2026',
+      title: 'GLA Fest 2026',
+      category: 'College Fests',
+      city: 'Mathura',
+      image: 'https://images.unsplash.com/photo-1760966362386-e1012dbc3657?w=1200&q=80&auto=format&fit=crop',
+      date: '25 September 2026',
+      time: '6:00 PM – 10:30 PM',
+      venue: 'GLA University',
+      address: '17 Km Stone, NH-2, Mathura-Delhi Road, Chaumuhan, Mathura, UP 281406',
+      price: 499,
+      eyebrow: '✦ Featured Festival',
+      featured: true,
+      description: 'A three-day celebration of music, technology, culture and student talent, bringing together thousands of students and creators from across the region.',
+      organizer: { name: 'GLA University Events', avatar: 'GU', rating: '4.8 ★', verified: true },
+      ticketTiers: [
+        { id: 'general', name: 'General Access', price: 499, benefits: ['Festival Ground Access', 'Main Stage Concert Access', 'Food Court Access'] },
+        { id: 'vip', name: 'VIP Pass', price: 999, popular: true, benefits: ['Priority Entry Gate', 'Front Stage VIP Section', 'VIP Lounge & Refreshments'] },
+        { id: 'premium', name: 'Backstage Pass', price: 1499, benefits: ['Fast-Track VIP Entry', 'Artist Meet & Greet Lounge', 'Exclusive Merch Kit'] }
+      ],
+      highlights: [
+        { icon: 'music', title: 'Live Concerts', desc: '10+ celebrity bands and indie rock artists across two main stages.' },
+        { icon: 'tech', title: 'Tech & Innovation', desc: 'Interactive AI demos, robotics competitions, and student hackathons.' },
+        { icon: 'food', title: 'Food & Chill Zone', desc: 'Over 30 curated gourmet street food stalls and lounge areas.' }
+      ],
+      timeline: [
+        { time: '5:30 PM', label: 'Group Assembly at Main Gate' },
+        { time: '6:00 PM', label: 'Gates Open & Opening Act' },
+        { time: '8:00 PM', label: 'Headliner Performance' },
+        { time: '10:30 PM', label: 'Festival Closing & After-party' }
+      ]
+    },
+    {
+      id: 'mathura-music-night',
+      title: 'Mathura Music Night',
+      category: 'Concerts',
+      city: 'Mathura',
+      image: 'https://images.unsplash.com/photo-1587095951604-b9d924a3fda0?w=800&q=80&auto=format&fit=crop',
+      date: '4 October 2026',
+      time: '7:00 PM – 11:00 PM',
+      venue: 'Krishna Amphitheatre',
+      address: 'Near Yamuna Expressway, Mathura, UP',
+      price: 349,
+      eyebrow: 'Live Music',
+      featured: false,
+      description: 'An open-air evening of soothing classical fusion, indie folk, and acoustic melodies by acclaimed artists under the night sky.',
+      organizer: { name: 'Mathura Cultural Guild', avatar: 'MC', rating: '4.7 ★', verified: true },
+      ticketTiers: [
+        { id: 'general', name: 'General Entry', price: 349, benefits: ['Amphitheatre Seating', 'Food Stalls Access'] },
+        { id: 'vip', name: 'Front Row Pass', price: 699, popular: true, benefits: ['Reserved Front Rows', 'Complimentary Drink'] }
+      ],
+      highlights: [
+        { icon: 'music', title: 'Acoustic Sets', desc: 'Unplugged live performances with traditional and modern instruments.' },
+        { icon: 'food', title: 'Night Market', desc: 'Local artisan crafts and delicious evening snacks.' }
+      ],
+      timeline: [
+        { time: '6:30 PM', label: 'Seating & Entry' },
+        { time: '7:00 PM', label: 'Acoustic Fusion Prelude' },
+        { time: '9:00 PM', label: 'Main Feature Performance' }
+      ]
+    },
+    {
+      id: 'ai-tech-workshop',
+      title: 'AI & Future Tech Workshop',
+      category: 'Workshops',
+      city: 'Mathura',
+      image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800&q=80&auto=format&fit=crop',
+      date: '12 October 2026',
+      time: '10:00 AM – 4:00 PM',
+      venue: 'Innov8 Hub Campus',
+      address: 'Sector 4, Mathura Tech Park, UP',
+      price: 199,
+      eyebrow: 'Hands-on Learning',
+      featured: false,
+      description: 'Master practical Generative AI, LLM fine-tuning, and modern agentic coding with lead AI researchers and developers.',
+      organizer: { name: 'Innov8 Tech Society', avatar: 'IT', rating: '4.9 ★', verified: true },
+      ticketTiers: [
+        { id: 'general', name: 'Student Pass', price: 199, benefits: ['Full Workshop Access', 'Certificate of Completion', 'Code Repositories'] },
+        { id: 'vip', name: 'Pro Dev Pass', price: 499, popular: true, benefits: ['1-on-1 Mentorship Session', 'API Credits Bundle', 'Lunch & Networking Pass'] }
+      ],
+      highlights: [
+        { icon: 'tech', title: 'Hands-on Labs', desc: 'Build and deploy working AI apps during the 6-hour interactive session.' },
+        { icon: 'food', title: 'Networking Lunch', desc: 'Connect with tech founders and fellow developers.' }
+      ],
+      timeline: [
+        { time: '9:45 AM', label: 'Check-in & Welcome Coffee' },
+        { time: '10:00 AM', label: 'LLM & Agent Frameworks Session' },
+        { time: '1:00 PM', label: 'Networking Lunch' },
+        { time: '2:00 PM', label: 'Build Sprint & Demos' }
+      ]
+    },
+    {
+      id: 'gaming-championship',
+      title: 'College Gaming Championship',
+      category: 'Gaming',
+      city: 'Mathura',
+      image: 'https://images.unsplash.com/photo-1534423861386-85a16f5d13fd?w=800&q=80&auto=format&fit=crop',
+      date: '18 October 2026',
+      time: '11:00 AM – 8:00 PM',
+      venue: 'Arena Hub, Mathura',
+      address: 'Opposite Civil Lines, Mathura, UP',
+      price: 149,
+      eyebrow: 'Esports League',
+      featured: false,
+      description: 'Competitive Valorant, BGMI, and EA FC tournament featuring top collegiate esports teams and ₹1,00,00,000 prize pool.',
+      organizer: { name: 'Gamers Arena League', avatar: 'GA', rating: '4.6 ★', verified: false },
+      ticketTiers: [
+        { id: 'general', name: 'Spectator Pass', price: 149, benefits: ['Arena Stadium Access', 'Gaming Booth Tryouts'] },
+        { id: 'vip', name: 'Gamer Competitor', price: 399, popular: true, benefits: ['Tournament Slot', 'Exclusive Team Jersey', 'Energy Drink Pack'] }
+      ],
+      highlights: [
+        { icon: 'tech', title: 'Pro Stream Setup', desc: 'Live shoutcasting, spectator screens, and pro gaming rigs.' },
+        { icon: 'food', title: 'Snack Station', desc: 'Complimentary energy drinks and gaming snacks.' }
+      ],
+      timeline: [
+        { time: '11:00 AM', label: 'Qualifiers Begin' },
+        { time: '3:00 PM', label: 'Semi-Final Showdowns' },
+        { time: '6:30 PM', label: 'Grand Finals & Trophy Ceremony' }
+      ]
+    },
+    {
+      id: 'comedy-night',
+      title: 'Open Mic Comedy Night',
+      category: 'Comedy',
+      city: 'Mathura',
+      image: 'https://images.unsplash.com/photo-1611956425642-d5a8169abd63?w=800&q=80&auto=format&fit=crop',
+      date: '2 October 2026',
+      time: '8:00 PM – 10:00 PM',
+      venue: 'The Laugh Room',
+      address: 'Mall Road, Mathura, UP',
+      price: 249,
+      eyebrow: 'Stand-up Special',
+      featured: false,
+      description: 'Non-stop laughter with regional stand-up comedians and fresh comedy talents performing live sets.',
+      organizer: { name: 'Laugh Factory Mathura', avatar: 'LF', rating: '4.7 ★', verified: true },
+      ticketTiers: [
+        { id: 'general', name: 'Single Entry', price: 249, benefits: ['General Seating', '1 Beverage Voucher'] },
+        { id: 'vip', name: 'Couple Ticket', price: 449, popular: true, benefits: ['Reserved Front Table', '2 Beverages & Starter'] }
+      ],
+      highlights: [
+        { icon: 'music', title: 'Top Comedians', desc: 'Featuring 6 standout stand-up comics and surprise guest set.' }
+      ],
+      timeline: [
+        { time: '7:45 PM', label: 'Seating & Drink Order' },
+        { time: '8:00 PM', label: 'Show Starts' }
+      ]
+    },
+    {
+      id: 'dance-fest',
+      title: 'Rhythms of India — Dance Fest',
+      category: 'Cultural',
+      city: 'Mathura',
+      image: 'https://images.unsplash.com/photo-1645264090488-a019de493023?w=800&q=80&auto=format&fit=crop',
+      date: '9 October 2026',
+      time: '5:00 PM – 9:00 PM',
+      venue: 'Yamuna Kala Kendra',
+      address: 'Heritage Zone, Mathura, UP',
+      price: 299,
+      eyebrow: 'Cultural Heritage',
+      featured: false,
+      description: 'A grand showcase of classical, folk, and contemporary Indian dance forms by master troupes and emerging artists.',
+      organizer: { name: 'Kalakriti Foundation', avatar: 'KF', rating: '4.8 ★', verified: true },
+      ticketTiers: [
+        { id: 'general', name: 'Auditorium Pass', price: 299, benefits: ['Standard Seat', 'Souvenir Program'] }
+      ],
+      highlights: [
+        { icon: 'music', title: '15+ Performances', desc: 'Kathak, Bharatanatyam, Folk dances and fusion ensembles.' }
+      ],
+      timeline: [
+        { time: '5:00 PM', label: 'Lamp Lighting & Inauguration' },
+        { time: '5:30 PM', label: 'Cultural Dance Showcase' }
+      ]
+    },
+    {
+      id: 'hoops-clash',
+      title: 'Inter-College Hoops Clash',
+      category: 'Sports',
+      city: 'Mathura',
+      image: 'https://images.unsplash.com/photo-1504450758481-7338eba7524a?w=800&q=80&auto=format&fit=crop',
+      date: '15 October 2026',
+      time: '3:00 PM – 8:00 PM',
+      venue: 'GLA Sports Complex',
+      address: 'GLA University Campus, Mathura, UP',
+      price: 99,
+      eyebrow: 'Basketball Championship',
+      featured: false,
+      description: 'Fast-paced 3v3 and 5v5 basketball tournament with 16 university teams competing for the regional trophy.',
+      organizer: { name: 'GLA Athletics Dept', avatar: 'GA', rating: '4.9 ★', verified: true },
+      ticketTiers: [
+        { id: 'general', name: 'Courtside Pass', price: 99, benefits: ['Courtside Bleacher Access', 'Cheer Banner'] }
+      ],
+      highlights: [
+        { icon: 'tech', title: 'Dunk Contest', desc: 'Half-time slam dunk competition and 3-point shootout.' }
+      ],
+      timeline: [
+        { time: '3:00 PM', label: 'Quarter Finals' },
+        { time: '5:30 PM', label: 'Slam Dunk Contest' },
+        { time: '6:30 PM', label: 'Championship Match' }
+      ]
+    },
+    {
+      id: 'robotics-expo',
+      title: 'Robotics & Innovation Expo',
+      category: 'Workshops',
+      city: 'Mathura',
+      image: 'https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?w=800&q=80&auto=format&fit=crop',
+      date: '22 October 2026',
+      time: '10:00 AM – 5:00 PM',
+      venue: 'Innov8 Hub Campus',
+      address: 'Sector 4, Mathura Tech Park, UP',
+      price: 249,
+      eyebrow: 'Exhibition & Demo',
+      featured: false,
+      description: 'Explore autonomous drones, humanoid robotics, 3D printing demos, and hardware prototypes.',
+      organizer: { name: 'Innov8 Tech Society', avatar: 'IT', rating: '4.9 ★', verified: true },
+      ticketTiers: [
+        { id: 'general', name: 'Expo Pass', price: 249, benefits: ['All Pavilion Access', 'Drone Simulator Trial'] }
+      ],
+      highlights: [
+        { icon: 'tech', title: 'Live Drones', desc: 'Indoor aerial drone racing and autonomous navigation demos.' }
+      ],
+      timeline: [
+        { time: '10:00 AM', label: 'Exhibition Floor Opens' },
+        { time: '2:00 PM', label: 'RoboWars Battle Arena' }
+      ]
+    }
+  ];
+
+  // ---------- STATE ----------
+  let currentScreen = 'home';
+  let selectedEventId = 'gla-fest-2026';
+  let activeCategory = 'All';
+  let searchQuery = '';
+  let selectedCity = 'Mathura';
+
+  // Persistence for Favorites and Tickets
+  let favorites = new Set(JSON.parse(localStorage.getItem('eventra_favs') || '["gla-fest-2026"]'));
+  let myTickets = JSON.parse(localStorage.getItem('eventra_tickets') || '[]');
+
+  // Quantities for current booking
+  let bookingQty = {};
+  let ticketProtectionOn = false;
+
+  // Social Plan State
+  let planFriends = [
+    { name: 'Nishank', avatar: 'N', color: 'linear-gradient(135deg,#3d7bff,#35e8e0)', status: 'Going ✓' },
+    { name: 'Rahul', avatar: 'R', color: 'linear-gradient(135deg,#ff4d6d,#ff8a5c)', status: 'Going ✓' },
+    { name: 'Ansh', avatar: 'A', color: 'linear-gradient(135deg,#9b5cff,#3d7bff)', status: 'Going ✓' },
+    { name: 'Priya', avatar: 'P', color: 'linear-gradient(135deg,#35e8e0,#3d7bff)', status: 'Maybe' }
+  ];
+  let currentMeetingLocation = 'GLA Main Gate';
+  let currentMeetingTime = '5:30 PM';
+  let pollVotes = { 0: 14, 1: 7, 2: 3 }; // index -> votes
+  let userPollVote = 0;
+
+  // ---------- INITIALIZATION ----------
+  document.addEventListener('DOMContentLoaded', () => {
+    updateNavTicketCount();
+    renderHome();
+  });
+
+  // ---------- NAVIGATION & SCREEN ROUTING ----------
+  function showScreen(name){
+    currentScreen = name;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    
+    const target = document.getElementById('screen-' + name);
+    if(target) target.classList.add('active');
+
+    // Nav active styling
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    const navMap = { home:'home', detail:'home', booking:'tickets', tickets:'tickets', plan:'plans' };
+    const key = navMap[name] || 'home';
+    document.querySelectorAll(`.nav-link[data-nav="${key}"]`).forEach(l => l.classList.add('active'));
+
+    if(name === 'home') renderHome();
+    if(name === 'detail') renderDetail();
+    if(name === 'booking') initBookingScreen();
+    if(name === 'tickets') renderTicketsScreen();
+    if(name === 'plan') renderPlanScreen();
+
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function scrollToCategories(){
+    showScreen('home');
+    const chipRow = document.getElementById('chip-row');
+    if(chipRow) chipRow.scrollIntoView({behavior:'smooth', block:'center'});
+  }
+
+  // ---------- SCREEN 1: DISCOVER / HOME ----------
+  function renderHome(){
+    // Filter events based on activeCategory, searchQuery, selectedCity
+    let filtered = EVENTS_DATA.filter(ev => {
+      const matchCity = (ev.city === selectedCity);
+      const matchSearch = searchQuery === '' || 
+        ev.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        ev.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        ev.venue.toLowerCase().includes(searchQuery.toLowerCase());
+      
+      let matchCat = true;
+      if(activeCategory === 'Saved'){
+        matchCat = favorites.has(ev.id);
+      } else if(activeCategory !== 'All'){
+        matchCat = (ev.category === activeCategory);
+      }
+      return matchCity && matchSearch && matchCat;
+    });
+
+    // Render Featured Event Banner
+    const featContainer = document.getElementById('featured-container');
+    const featEvent = EVENTS_DATA.find(e => e.featured) || EVENTS_DATA[0];
+    
+    if(activeCategory === 'All' && searchQuery === '' && featEvent){
+      const isFav = favorites.has(featEvent.id);
+      featContainer.innerHTML = `
+        <div class="featured-card" onclick="openEventDetail('${featEvent.id}')">
+          <div class="art">
+            <img src="${featEvent.image}" alt="${featEvent.title}" loading="lazy">
+            <div class="art-scrim"></div>
+          </div>
+          <div class="featured-copy">
+            <span class="badge badge-cat">${featEvent.eyebrow}</span>
+            <h3>${featEvent.title}</h3>
+            <p class="sub">${featEvent.category} • ${featEvent.city}</p>
+            <div class="meta-row">
+              <div class="meta-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12Z" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.5" stroke="currentColor" stroke-width="2"/></svg>
+                ${featEvent.venue}
+              </div>
+              <div class="meta-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/><path d="M3 10H21M8 3V7M16 3V7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                ${featEvent.date}
+              </div>
+            </div>
+            <div class="price-cta-row">
+              <div class="price-block"><div class="label">Starting at</div><div class="amount">₹${featEvent.price}</div></div>
+              <button class="btn btn-primary" onclick="event.stopPropagation(); openEventDetail('${featEvent.id}')">Explore Event</button>
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      featContainer.innerHTML = '';
+    }
+
+    // Update Section Title
+    const gridTitle = document.getElementById('grid-title');
+    if(activeCategory === 'Saved') gridTitle.textContent = 'Your Saved Events ❤️';
+    else if(searchQuery !== '') gridTitle.textContent = `Search results for "${searchQuery}"`;
+    else gridTitle.textContent = `Events in ${selectedCity}`;
+
+    // Render Event Grid
+    const grid = document.getElementById('event-grid');
+    if(filtered.length === 0){
+      grid.innerHTML = `
+        <div class="empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="1.5"/></svg>
+          <h3>No events found</h3>
+          <p>Try searching for a different keyword or change the category filter.</p>
+          <button class="btn btn-ghost" style="margin-top:16px;" onclick="resetFilters()">Reset All Filters</button>
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(ev => {
+      const isFav = favorites.has(ev.id);
+      return `
+        <div class="event-card" onclick="openEventDetail('${ev.id}')">
+          <div class="art">
+            <img src="${ev.image}" alt="${ev.title}" loading="lazy">
+            <div class="art-scrim"></div>
+            <button class="card-fav-btn ${isFav ? 'active' : ''}" onclick="event.stopPropagation(); toggleFav('${ev.id}')" title="Save Event">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7.5-4.6-10-9.3C.5 8 2.4 4 6.5 4c2 0 3.7 1.1 4.5 2.7C11.8 5.1 13.5 4 15.5 4 19.6 4 21.5 8 20 11.7 17.5 16.4 12 21 12 21Z" stroke="currentColor" stroke-width="2"/></svg>
+            </button>
+          </div>
+          <div class="event-card-body">
+            <span class="badge badge-cat">${ev.category}</span>
+            <h4>${ev.title}</h4>
+            <div class="meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/></svg> ${ev.date}</div>
+            <div class="meta-item"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12Z" stroke="currentColor" stroke-width="2"/></svg> ${ev.venue}</div>
+            <div class="event-card-foot">
+              <span class="from">From</span>
+              <span class="amount">₹${ev.price}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function filterCategory(cat, btnEl){
+    activeCategory = cat;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    if(btnEl) btnEl.classList.add('active');
+    renderHome();
+  }
+
+  function handleHeroSearch(val){
+    searchQuery = val;
+    renderHome();
+  }
+
+  function handleNavSearch(val){
+    searchQuery = val;
+    document.getElementById('hero-search-input').value = val;
+    if(currentScreen !== 'home') showScreen('home');
+    renderHome();
+  }
+
+  function performSearch(){
+    searchQuery = document.getElementById('hero-search-input').value;
+    renderHome();
+  }
+
+  function resetFilters(){
+    activeCategory = 'All';
+    searchQuery = '';
+    document.getElementById('hero-search-input').value = '';
+    document.getElementById('nav-search-input').value = '';
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    document.querySelector('.chip[data-chip="All"]').classList.add('active');
+    renderHome();
+  }
+
+  function toggleFav(id){
+    if(favorites.has(id)){
+      favorites.delete(id);
+      showToast('Removed from saved events');
+    } else {
+      favorites.add(id);
+      showToast('Saved to your favorites ❤️');
+    }
+    localStorage.setItem('eventra_favs', JSON.stringify(Array.from(favorites)));
+    if(currentScreen === 'home') renderHome();
+    if(currentScreen === 'detail' && selectedEventId === id) renderDetailFavButton();
+  }
+
+  // ---------- SCREEN 2: EVENT DETAILS ----------
+  function openEventDetail(id){
+    selectedEventId = id;
+    showScreen('detail');
+  }
+
+  function renderDetail(){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId) || EVENTS_DATA[0];
+    selectedEventId = ev.id;
+
+    document.getElementById('detail-crumb-title').textContent = ev.title;
+    document.getElementById('detail-poster-img').src = ev.image;
+    document.getElementById('detail-badge').textContent = ev.eyebrow || ev.category;
+    document.getElementById('detail-title').textContent = ev.title;
+    document.getElementById('detail-desc').textContent = ev.description;
+    document.getElementById('detail-date').textContent = ev.date;
+    document.getElementById('detail-time').textContent = ev.time;
+    document.getElementById('detail-venue').textContent = ev.venue + ', ' + ev.city;
+
+    // Organizer
+    document.getElementById('detail-org-avatar').textContent = ev.organizer.avatar;
+    document.getElementById('detail-org-name').innerHTML = `${ev.organizer.name} ${ev.organizer.verified ? '<span class="verified"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 2.2 3.2-.6 1 3 3 1-.6 3.2L23 12l-2.2 2.4.6 3.2-3 1-1 3-3.2-.6L12 23l-2.4-2.2-3.2.6-1-3-3-1 .6-3.2L1 12l2.2-2.4-.6-3.2 3-1 1-3 3.2.6L12 2z"/><path d="M9 12l2 2 4-4" stroke="#0a0e17" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>' : ''}`;
+    document.getElementById('detail-org-rating').textContent = `${ev.organizer.rating} rating · Verified organizer`;
+
+    renderDetailFavButton();
+
+    // Ticket Grid
+    const ticketGrid = document.getElementById('detail-ticket-grid');
+    ticketGrid.innerHTML = ev.ticketTiers.map(t => `
+      <div class="ticket-card ${t.popular ? 'popular' : ''}">
+        ${t.popular ? '<span class="badge badge-popular">Most Popular</span>' : ''}
+        <div>
+          <div class="tname">${t.name}</div>
+          <div class="tprice">₹${t.price} <span>/ ticket</span></div>
+          <ul>
+            ${t.benefits.map(b => `<li><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg> ${b}</li>`).join('')}
+          </ul>
+        </div>
+        <button class="btn ${t.popular ? 'btn-primary' : 'btn-ghost'} btn-block" onclick="selectTierAndBook('${t.id}')">Select Ticket</button>
+      </div>
+    `).join('');
+
+    // Highlights
+    const hlRow = document.getElementById('detail-highlights-row');
+    hlRow.innerHTML = ev.highlights.map(h => `
+      <div class="highlight-item">
+        <div class="hi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18V5l12-2v13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="16" r="3" stroke="currentColor" stroke-width="2"/></svg></div>
+        <h4>${h.title}</h4>
+        <p>${h.desc}</p>
+      </div>
+    `).join('');
+
+    // Map
+    document.getElementById('detail-map-venue').textContent = ev.venue;
+    document.getElementById('detail-map-address').textContent = ev.address;
+  }
+
+  function renderDetailFavButton(){
+    const btn = document.getElementById('detail-fav-btn');
+    if(!btn) return;
+    const isFav = favorites.has(selectedEventId);
+    btn.classList.toggle('active-fav', isFav);
+  }
+
+  function toggleDetailFav(){
+    toggleFav(selectedEventId);
+  }
+
+  function copyEventShareLink(){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId);
+    const dummyUrl = `https://eventra.app/event/${ev ? ev.id : 'gla-fest'}`;
+    navigator.clipboard.writeText(dummyUrl).catch(()=>{});
+    showToast('Event link copied to clipboard!');
+  }
+
+  function selectTierAndBook(tierId){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId);
+    bookingQty = {};
+    ev.ticketTiers.forEach(t => bookingQty[t.id] = (t.id === tierId ? 1 : 0));
+    showScreen('booking');
+  }
+
+  function proceedToBooking(){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId);
+    bookingQty = {};
+    if(ev.ticketTiers.length > 0) bookingQty[ev.ticketTiers[0].id] = 1;
+    showScreen('booking');
+  }
+
+  function proceedToPlan(){
+    showScreen('plan');
+  }
+
+  function openDirections(){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId);
+    const query = encodeURIComponent(`${ev.venue}, ${ev.address}`);
+    window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+  }
+
+  // ---------- SCREEN 3: BOOKING FLOW ----------
+  function initBookingScreen(){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId) || EVENTS_DATA[0];
+    
+    // Summary event card info
+    document.getElementById('booking-summary-img').src = ev.image;
+    document.getElementById('booking-summary-name').textContent = ev.title;
+    document.getElementById('booking-summary-meta').innerHTML = `${ev.date}<br>${ev.venue}, ${ev.city}`;
+
+    // Ensure default quantity object is populated
+    ev.ticketTiers.forEach(t => {
+      if(bookingQty[t.id] === undefined) bookingQty[t.id] = 0;
+    });
+    if(Object.values(bookingQty).reduce((a,b)=>a+b, 0) === 0 && ev.ticketTiers.length > 0){
+      bookingQty[ev.ticketTiers[0].id] = 1;
+    }
+
+    // Render quantity cards
+    const qtyList = document.getElementById('booking-qty-list');
+    qtyList.innerHTML = `
+      ${ev.ticketTiers.map(t => `
+        <div class="qty-card ${bookingQty[t.id] > 0 ? 'has-qty' : ''}" id="qcard-${t.id}">
+          <div class="qty-left">
+            <div class="tname">${t.name}</div>
+            <div class="tprice">₹${t.price} each</div>
+          </div>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty('${t.id}', -1)">−</button>
+            <span class="qty-val" id="qty-${t.id}">${bookingQty[t.id] || 0}</span>
+            <button class="qty-btn" onclick="changeQty('${t.id}', 1)">+</button>
+          </div>
+        </div>
+      `).join('')}
+
+      <div class="protection-card">
+        <div class="protection-left">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l8 3v6c0 5-3.4 8.7-8 11-4.6-2.3-8-6-8-11V5l8-3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <div>
+            <div class="t">Add ticket protection</div>
+            <div class="s">Full refund if you can't attend · ₹49</div>
+          </div>
+        </div>
+        <div class="switch ${ticketProtectionOn ? 'on' : ''}" id="protection-switch" onclick="toggleProtection()"></div>
+      </div>
+    `;
+
+    renderOrderSummary();
+  }
+
+  function changeQty(tierId, delta){
+    if(!bookingQty[tierId]) bookingQty[tierId] = 0;
+    bookingQty[tierId] = Math.max(0, Math.min(10, bookingQty[tierId] + delta));
+
+    const valEl = document.getElementById('qty-' + tierId);
+    if(valEl) valEl.textContent = bookingQty[tierId];
+
+    const cardEl = document.getElementById('qcard-' + tierId);
+    if(cardEl) cardEl.classList.toggle('has-qty', bookingQty[tierId] > 0);
+
+    renderOrderSummary();
+  }
+
+  function toggleProtection(){
+    ticketProtectionOn = !ticketProtectionOn;
+    const sw = document.getElementById('protection-switch');
+    if(sw) sw.classList.toggle('on', ticketProtectionOn);
+    renderOrderSummary();
+  }
+
+  function renderOrderSummary(){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId);
+    const linesEl = document.getElementById('summary-lines');
+    let subtotal = 0;
+    let html = '';
+
+    ev.ticketTiers.forEach(t => {
+      const q = bookingQty[t.id] || 0;
+      if(q > 0){
+        const lineTotal = q * t.price;
+        subtotal += lineTotal;
+        html += `<div class="summary-line"><span>${t.name} × ${q}</span><span class="lv">₹${lineTotal.toLocaleString('en-IN')}</span></div>`;
+      }
+    });
+
+    if(ticketProtectionOn && subtotal > 0){
+      subtotal += 49;
+      html += `<div class="summary-line"><span>Ticket protection</span><span class="lv">₹49</span></div>`;
+    }
+
+    const totalQty = Object.values(bookingQty).reduce((a,b)=>a+b, 0);
+    const payBtn = document.getElementById('pay-btn');
+
+    if(totalQty === 0){
+      linesEl.innerHTML = '<div class="empty-ticket-note">Select at least one ticket to continue</div>';
+      document.getElementById('sum-total').textContent = '₹0';
+      payBtn.textContent = 'Confirm & Pay ₹0';
+      payBtn.disabled = true;
+      return;
+    }
+
+    const fee = Math.round(subtotal * 0.03);
+    const total = subtotal + fee;
+
+    html += `<div class="summary-line"><span>Convenience fee (3%)</span><span class="lv">₹${fee}</span></div>`;
+    linesEl.innerHTML = html;
+
+    document.getElementById('sum-total').textContent = '₹' + total.toLocaleString('en-IN');
+    payBtn.textContent = 'Confirm & Pay ₹' + total.toLocaleString('en-IN');
+    payBtn.disabled = false;
+  }
+
+  // ---------- PAYMENT & BOOKING CONFIRMATION ----------
+  function openPaymentModal(){
+    const totalQty = Object.values(bookingQty).reduce((a,b)=>a+b, 0);
+    if(totalQty === 0) return;
+    openModal('modal-payment');
+  }
+
+  function switchPayTab(type, tabEl){
+    document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+
+    document.getElementById('pay-form-upi').style.display = (type === 'upi' ? 'block' : 'none');
+    document.getElementById('pay-form-card').style.display = (type === 'card' ? 'block' : 'none');
+    document.getElementById('pay-form-net').style.display = (type === 'net' ? 'block' : 'none');
+  }
+
+  function processPayment(){
+    const btn = document.getElementById('process-pay-btn');
+    btn.disabled = true;
+    btn.textContent = 'Processing Payment...';
+
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = 'Pay & Complete Booking';
+      closeModal('modal-payment');
+
+      // Create Booking Record
+      const ev = EVENTS_DATA.find(e => e.id === selectedEventId);
+      const bookingId = 'EVT-2026-' + Math.floor(10000 + Math.random() * 90000);
+      
+      const newTicket = {
+        bookingId: bookingId,
+        eventId: ev.id,
+        eventTitle: ev.title,
+        date: ev.date,
+        venue: ev.venue,
+        city: ev.city,
+        image: ev.image,
+        quantities: { ...bookingQty },
+        bookedAt: new Date().toISOString()
+      };
+
+      myTickets.unshift(newTicket);
+      localStorage.setItem('eventra_tickets', JSON.stringify(myTickets));
+      updateNavTicketCount();
+
+      // Show Success Modal
+      document.getElementById('succ-event-name').textContent = ev.title;
+      document.getElementById('succ-event-date').textContent = ev.date;
+      document.getElementById('succ-event-venue').textContent = ev.venue + ', ' + ev.city;
+      document.getElementById('succ-booking-id').textContent = bookingId;
+
+      openModal('modal-success');
+    }, 1200);
+  }
+
+  function viewTicketPassFromSuccess(){
+    closeModal('modal-success');
+    if(myTickets.length > 0){
+      showTicketPass(myTickets[0].bookingId);
+    }
+  }
+
+  function showTicketPass(bookingId){
+    const ticket = myTickets.find(t => t.bookingId === bookingId);
+    if(!ticket) return;
+
+    document.getElementById('ticket-modal-title').textContent = ticket.eventTitle;
+    document.getElementById('ticket-modal-sub').textContent = `${ticket.date} · ${ticket.venue}`;
+    document.getElementById('ticket-modal-id').textContent = ticket.bookingId;
+
+    buildQR(ticket.bookingId);
+    openModal('modal-ticket');
+  }
+
+  function buildQR(codeStr){
+    const box = document.getElementById('qr-box');
+    const size = 12;
+    let svg = `<svg viewBox="0 0 ${size} ${size}" width="100%" height="100%">`;
+    let seed = 0;
+    for(let i=0; i<codeStr.length; i++) seed += codeStr.charCodeAt(i);
+
+    function rnd(){ seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+
+    for(let y=0; y<size; y++){
+      for(let x=0; x<size; x++){
+        const isFinder = (x<3&&y<3)||(x>size-4&&y<3)||(x<3&&y>size-4);
+        if(isFinder){
+          if(x%3===1 && y%3===1) continue;
+          svg += `<rect x="${x}" y="${y}" width="1" height="1" fill="#0a0e17"/>`;
+        } else if(rnd() > 0.52){
+          svg += `<rect x="${x}" y="${y}" width="1" height="1" fill="#0a0e17"/>`;
+        }
+      }
+    }
+    svg += `</svg>`;
+    box.innerHTML = svg;
+  }
+
+  function updateNavTicketCount(){
+    const countEl = document.getElementById('nav-ticket-count');
+    if(!countEl) return;
+    if(myTickets.length > 0){
+      countEl.textContent = myTickets.length;
+      countEl.style.display = 'inline-block';
+    } else {
+      countEl.style.display = 'none';
+    }
+  }
+
+  // ---------- SCREEN 4: MY TICKETS SCREEN ----------
+  function renderTicketsScreen(){
+    const container = document.getElementById('tickets-list');
+    if(myTickets.length === 0){
+      container.innerHTML = `
+        <div class="empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 10H21M8 3V7M16 3V7" stroke="currentColor" stroke-width="1.5"/></svg>
+          <h3>No booked tickets yet</h3>
+          <p>You haven't booked any event tickets yet. Explore upcoming concerts and fests!</p>
+          <button class="btn btn-primary" style="margin-top:16px;" onclick="showScreen('home')">Browse Events</button>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = myTickets.map(t => {
+      const qSummary = Object.entries(t.quantities)
+        .filter(([k,v]) => v > 0)
+        .map(([k,v]) => `${k.toUpperCase()} × ${v}`)
+        .join(', ');
+
+      return `
+        <div class="my-ticket-card">
+          <div class="mt-poster art"><img src="${t.image}" alt="${t.eventTitle}"></div>
+          <div class="mt-details">
+            <h3>${t.eventTitle}</h3>
+            <div class="mt-meta">
+              <div><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="2"/></svg> ${t.date}</div>
+              <div><svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 22s7-7.58 7-12A7 7 0 1 0 5 10c0 4.42 7 12 7 12Z" stroke="currentColor" stroke-width="2"/></svg> ${t.venue}, ${t.city}</div>
+            </div>
+            <span class="mt-badge">Confirmed Pass • ${qSummary}</span>
+          </div>
+          <div class="mt-actions">
+            <div class="mt-id">${t.bookingId}</div>
+            <button class="btn btn-primary" onclick="showTicketPass('${t.bookingId}')">View Digital Pass</button>
+            <button class="btn btn-ghost" style="font-size:12px; padding:6px 12px;" onclick="cancelTicket('${t.bookingId}')">Cancel Pass</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function cancelTicket(bookingId){
+    if(confirm('Are you sure you want to cancel this ticket pass?')){
+      myTickets = myTickets.filter(t => t.bookingId !== bookingId);
+      localStorage.setItem('eventra_tickets', JSON.stringify(myTickets));
+      updateNavTicketCount();
+      renderTicketsScreen();
+      showToast('Ticket pass canceled successfully');
+    }
+  }
+
+  // ---------- SCREEN 5: PLAN WITH FRIENDS (SOCIAL) ----------
+  function renderPlanScreen(){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId) || EVENTS_DATA[0];
+
+    document.getElementById('plan-event-img').src = ev.image;
+    document.getElementById('plan-event-name').textContent = ev.title;
+    document.getElementById('plan-event-meta').textContent = `${ev.date} · ${ev.venue}, ${ev.city}`;
+
+    // Friends list
+    renderFriendsList();
+
+    // Timeline
+    const timelineEl = document.getElementById('plan-timeline');
+    timelineEl.innerHTML = ev.timeline.map((item, idx) => `
+      <div class="tl-item">
+        <div class="tl-dot-col">
+          <div class="tl-dot"></div>
+          ${idx < ev.timeline.length - 1 ? '<div class="tl-line"></div>' : ''}
+        </div>
+        <div>
+          <div class="tl-time">${item.time}</div>
+          <div class="tl-label">${item.label}</div>
+        </div>
+      </div>
+    `).join('');
+
+    // Poll options
+    renderPoll();
+
+    // Meeting defaults
+    document.getElementById('meeting-location').textContent = currentMeetingLocation;
+    document.getElementById('meeting-time').textContent = currentMeetingTime;
+  }
+
+  function renderFriendsList(){
+    const list = document.getElementById('friends-list');
+    document.getElementById('friends-count-label').textContent = `${planFriends.length} friends`;
+
+    list.innerHTML = planFriends.map(f => `
+      <div class="friend-row">
+        <div class="friend-avatar" style="background:${f.color};">${f.avatar}</div>
+        <div class="friend-name">${f.name}</div>
+        <span class="status-pill ${f.status.includes('Going') ? 'status-going' : 'status-maybe'}">${f.status}</span>
+      </div>
+    `).join('');
+
+    // Update modal invited list too
+    const modalList = document.getElementById('modal-invited-list');
+    if(modalList){
+      modalList.innerHTML = planFriends.map(f => `
+        <div class="modal-list-item">
+          <span>${f.name}</span>
+          <span class="status-pill ${f.status.includes('Going') ? 'status-going' : 'status-maybe'}">${f.status}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  function sendInvite(){
+    const input = document.getElementById('invite-name-input');
+    const name = input.value.trim();
+    if(!name){
+      showToast('Please enter a friend name or email');
+      return;
+    }
+
+    const colors = ['linear-gradient(135deg,#35e8e0,#3d7bff)', 'linear-gradient(135deg,#ff4d6d,#ff8a5c)', 'linear-gradient(135deg,#9b5cff,#35e8e0)'];
+    const randColor = colors[Math.floor(Math.random() * colors.length)];
+
+    planFriends.push({
+      name: name,
+      avatar: name.charAt(0).toUpperCase(),
+      color: randColor,
+      status: 'Invited'
+    });
+
+    input.value = '';
+    renderFriendsList();
+    closeModal('modal-invite');
+    showToast(`Invite sent to ${name}!`);
+  }
+
+  function renderPoll(){
+    const totalVotes = Object.values(pollVotes).reduce((a,b)=>a+b, 0);
+    const options = ['Food Court Area', 'Main Stage Plaza', 'Parking Lot Entrance'];
+
+    const container = document.getElementById('poll-options-container');
+    container.innerHTML = options.map((opt, idx) => {
+      const votes = pollVotes[idx] || 0;
+      const pct = Math.round((votes / totalVotes) * 100);
+      const isVoted = (userPollVote === idx);
+
+      return `
+        <div class="poll-option ${isVoted ? 'voted' : ''}" onclick="votePollOption(${idx})">
+          <div style="flex:1;">
+            <div>${opt}</div>
+            <div class="poll-bar-bg"><div class="poll-bar-fill" style="width:${pct}%;"></div></div>
+          </div>
+          <span class="poll-pct">${pct}%</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function votePollOption(idx){
+    if(userPollVote !== null && pollVotes[userPollVote] > 0){
+      pollVotes[userPollVote]--;
+    }
+    userPollVote = idx;
+    pollVotes[idx] = (pollVotes[idx] || 0) + 1;
+    renderPoll();
+    showToast('Your vote has been counted!');
+  }
+
+  function selectLocation(el, name){
+    document.querySelectorAll('#modal-location .location-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    currentMeetingLocation = name;
+    document.getElementById('meeting-location').textContent = name;
+  }
+
+  function selectTime(el, timeStr){
+    document.querySelectorAll('#modal-time .time-opt').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    currentMeetingTime = timeStr;
+    document.getElementById('meeting-time').textContent = timeStr;
+  }
+
+  function selectCity(el, cityName){
+    document.querySelectorAll('#modal-city .location-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedCity = cityName;
+    document.getElementById('current-city-label').textContent = cityName;
+    if(currentScreen === 'home') renderHome();
+    showToast(`Location set to ${cityName}`);
+  }
+
+  function sharePlan(){
+    const ev = EVENTS_DATA.find(e => e.id === selectedEventId);
+    const link = `https://eventra.app/plan/${ev ? ev.id : 'fest'}`;
+    navigator.clipboard.writeText(link).catch(()=>{});
+    showToast('Plan link copied! Share it with your friends 🚀');
+  }
+
+  // ---------- MODAL UTILITIES ----------
+  function openModal(id){
+    const m = document.getElementById(id);
+    if(m) m.classList.add('open');
+  }
+
+  function closeModal(id){
+    const m = document.getElementById(id);
+    if(m) m.classList.remove('open');
+  }
+
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', (e) => {
+      if(e.target === ov) ov.classList.remove('open');
+    });
+  });
+
+  // ---------- TOAST UTILITY ----------
+  let toastTimer;
+  function showToast(text){
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+</script>
+</body>
+</html>
